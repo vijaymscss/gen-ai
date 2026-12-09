@@ -1,4 +1,5 @@
 
+from datetime import date
 import pyautogui
 import pyperclip
 import time
@@ -163,3 +164,16 @@ time.sleep(1)
 
 pyautogui.hotkey("command", "v")
 time.sleep(1)
+
+# Save grid
+file_name = f"daily_report_{date.today().isoformat()}"
+pyautogui.hotkey("command", "s")
+time.sleep(1.5)
+pyautogui.write(file_name, interval=0.05)
+pyautogui.press("enter")
+time.sleep(1)
+
+# Take and save screenshot of GridCraft
+screenshot_path = f"{file_name}.png"
+pyautogui.screenshot(screenshot_path)
+print(f"Screenshot saved to {screenshot_path}")

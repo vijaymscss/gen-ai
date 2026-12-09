@@ -1,0 +1,36 @@
+
+Topic: Python
+
+Q: What is Python?
+A: Python is a high-level, interpreted programming language used for web development, automation, data science, and artificial intelligence.
+
+Q: Is Python dynamically typed?
+A: Yes. Python is dynamically typed, meaning variable types are determined at runtime.
+
+Q: What is a Python list?
+A: A list is an ordered, mutable collection that can store multiple items.
+
+Q: What is a Python dictionary?
+A: A dictionary stores data as key-value pairs.
+
+Topic: JavaScript
+
+Q: What is JavaScript?
+A: JavaScript is a programming language primarily used to build interactive web applications.
+
+Q: What is React JS?
+A: React JS is a JavaScript library used to build component-based user interfaces.
+
+Q: What is the Virtual DOM?
+A: The Virtual DOM is a lightweight representation of the real DOM used by React to optimize UI updates.
+
+Topic: Database
+
+Q: What is MongoDB?
+A: MongoDB is a NoSQL document-oriented database that stores data in BSON documents.
+
+Q: What is Neo4j?
+A: Neo4j is a graph database that stores data using nodes, relationships, and properties.
+
+Q: What is a graph database?
+A: A graph database represents data using nodes and relationships, making connected data easier to query.

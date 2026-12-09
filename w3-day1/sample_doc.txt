@@ -1,0 +1,5 @@
+Acme Corp is a software company headquartered in Berlin.
+Alice leads the Platform team at Acme Corp and oversees NovaDB.
+NovaDB is a distributed graph database released in 2025.
+Bob manages Cloud Security at Acme Corp and collaborates with Alice on NovaDB.
+Cloud Security runs on AWS in Frankfurt.
