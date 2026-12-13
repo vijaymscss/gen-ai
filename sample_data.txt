@@ -1,0 +1,1 @@
+Alice Chen is the Lead Architect at AstraTech. She designed the Hyperion Engine in 2025, which runs on Neo4j and GraphQL. Bob Vance manages the Cloud Infrastructure team at AstraTech and reports to Alice.
