@@ -30,16 +30,16 @@ def invokeAPI(context_,query_):
 
 
 #text loader
-# text_path = Path(__file__).with_name("sample.txt")
-# loader = TextLoader(str(text_path))
-# documents = loader.load()
-#print(f"Loaded {len(documents)} documents")
-
-#pdf loader
-pdf_path = Path(__file__).with_name("electronics_inventory.pdf")
-loader = PyPDFLoader(str(pdf_path))
+text_path = Path(__file__).with_name("sample.txt")
+loader = TextLoader(str(text_path))
 documents = loader.load()
 print(f"Loaded {len(documents)} documents")
+
+#pdf loader
+# pdf_path = Path(__file__).with_name("electronics_inventory.pdf")
+# loader = PyPDFLoader(str(pdf_path))
+# documents = loader.load()
+# print(f"Loaded {len(documents)} documents")
 
 
 #doc splitter
@@ -50,9 +50,6 @@ chunks = text_splitter.split_documents(documents)
 
 #embeddings
 embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
-embeddings_chunks = embeddings.embed_documents([chunk.page_content for chunk in chunks])
-# for i, chunk in enumerate(embeddings_chunks):
-#     print(i, chunk)
 
 
 #vector store
@@ -60,38 +57,14 @@ vectorstore = FAISS.from_documents(chunks, embeddings)
 print("Vector store created")
 
 
-query="give me smart phone details and price?"
+query="what is the use of usestate??"
 
 
 # search for the query in the vector store
 search_result = vectorstore.similarity_search(query, k=2)
-
-# context = "\n\n".join([chunk.page_content for chunk in search_result])
-# print(f"\n\n\nContext: {context}")
-
-# search_result = vectorstore.similarity_search_with_score(query, k=2)
-
-# THRESHOLD = 1.0
-
-# relevant_chunks = [
-#     doc for doc, score in search_result
-#     if score <= THRESHOLD
-# ]
-
-# if not relevant_chunks:
-#     print("Data not found in the provided documents.")
-# else:
-#     context = "\n\n".join(
-#         [doc.page_content for doc in relevant_chunks]
-#     )
-#     invokeAPI(context,query)
-
-
-#search results without threshold
-search_result = vectorstore.similarity_search(query, k=2)
 context = "\n\n".join([chunk.page_content for chunk in search_result])
 print(f"\n\n\nContext: {context}")
-# invokeAPI(context,query)
+invokeAPI(context, query)
 
 
 

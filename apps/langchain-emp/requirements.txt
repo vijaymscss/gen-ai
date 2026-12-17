@@ -1,0 +1,10 @@
+langchain-chroma
+langchain-core
+langchain-huggingface
+langchain-text-splitters
+langchain-openai
+sentence-transformers
+nemoguardrails
+python-dotenv
+openai
+pypdf
