@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+pymongo
+certifi
+openai
+langchain-core
+langchain-community
+fastembed
+faiss-cpu

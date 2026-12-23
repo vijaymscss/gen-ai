@@ -1,0 +1,246 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "fb21a5f9-94d3-416b-b8ae-70c08ecc287c",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "18FLvt1o8xSQDc8gPTLRU-SDh1P8R1uRZ",
+          "mode": "list",
+          "cachedResultName": "student_enrollment_raw.csv",
+          "cachedResultUrl": "https://drive.google.com/file/d/18FLvt1o8xSQDc8gPTLRU-SDh1P8R1uRZ/view?usp=drivesdk"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "d74d71ce-11ee-43c2-8196-f243b3bfb93b",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "Jlz8KIJvbhBRYT5y",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "e183963b-321c-4f1c-85ab-7470cf2984cc",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Clean this student enrollment row and return ONLY a JSON object.\n\nRow data: {{ JSON.stringify($json) }}\n\nRules:\n- Name: Title Case (Manoj K)\n- Email: if invalid set `INVALID_EMAIL`\n- Phone: if less than 10 digits set `MISSING`\n- Course: only Python or Machine Learning or Data Science\n- Fee_Paid: yes/YES = true, no/NO = false\n- City: Title Case, empty = `UNKNOWN`\n- Enrolled_Date: convert to YYYY-MM-DD\n\nReturn ONLY raw JSON. No explanation. No markdown.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        720,
+        0
+      ],
+      "id": "c2251ba7-cd5a-4845-ae05-ca0a783f228b",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        688,
+        208
+      ],
+      "id": "c76934e0-93a4-4350-a21e-ccfa75e6a63c",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "FqZmJqNSEF6zzRuk",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\n\nconst results = [];\n\nfor (let i = 0; i < items.length; i++) {\n\n    try {\n\n        // Get JSON string from AI response\n        let rawText = items[i].json.text;\n\n        if (!rawText) {\n            throw new Error(\"Empty text response\");\n        }\n\n        // Remove unnecessary whitespace\n        rawText = rawText.trim();\n\n        // Remove Markdown code fences if present\n        rawText = rawText\n            .replace(/^```json\\s*/i, \"\")\n            .replace(/^```\\s*/i, \"\")\n            .replace(/\\s*```$/, \"\");\n\n        // Parse JSON string into object\n        const student = JSON.parse(rawText);\n\n        // Validate output\n        if (\n            typeof student !== \"object\" ||\n            student === null ||\n            Array.isArray(student)\n        ) {\n            throw new Error(\"Expected a JSON object\");\n        }\n\n        // Add parsed student record\n        results.push({\n            json: student\n        });\n\n    } catch (error) {\n\n        throw new Error(\n            `Error parsing student record ${i + 1}: ${error.message}`\n        );\n\n    }\n}\n\nreturn results;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1088,
+        0
+      ],
+      "id": "9a882ea0-878c-4e77-99ee-9f64c06a4e49",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1328,
+        0
+      ],
+      "id": "f6d020ca-6008-491d-897e-99d2603aa1bf",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "name": "={{ 'cleaned_File_' + $now.toFormat('yyyy-MM-dd_HH-mm-ss') + '.csv' }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1DPmPRxvl8ufVph9P54-_oencSoImbyoV",
+          "mode": "list",
+          "cachedResultName": "sheets",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1DPmPRxvl8ufVph9P54-_oencSoImbyoV"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1616,
+        0
+      ],
+      "id": "54fd3b7f-cb08-497f-bd77-9ce811640eb8",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "Jlz8KIJvbhBRYT5y",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "af9b1151-10ec-4140-bac7-dd092f16ea2b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bdf7de0d91db1cc814f1bedf61602f790eb4863a273f7c0d47cf4e21322d6e7e"
+  },
+  "id": "ZE8n9R8w6E1yGHjv",
+  "tags": []
+}

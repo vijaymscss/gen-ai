@@ -1,0 +1,30 @@
+
+services:
+  mobile-store-rag-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: mobile-store-rag-api:latest
+    container_name: mobile-store-rag-api
+
+    ports:
+      - "8000:8000"
+
+    env_file:
+      - path: ./.env
+        required: true
+
+    environment:
+      FASTEMBED_CACHE_DIR: /app/model_cache
+      VECTOR_STORE_PATH: /app/vectorstore/mobile_index
+
+    volumes:
+      - fastembed_cache:/app/model_cache
+      - vectorstore_data:/app/vectorstore
+
+    restart: unless-stopped
+
+volumes:
+  fastembed_cache:
+  vectorstore_data:
