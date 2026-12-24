@@ -1,0 +1,236 @@
+{
+    "name": "Recipe Assistant",
+    "nodes": [
+        {
+            "parameters": {
+                "trigger": [
+                    "message"
+                ],
+                "channelId": {
+                    "__rl": true,
+                    "value": "C0CV8KP2Z7F",
+                    "mode": "id"
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.slackTrigger",
+            "typeVersion": 1,
+            "position": [
+                0,
+                0
+            ],
+            "id": "6049d1dd-1810-4d9b-a9b1-a467ef2d0c10",
+            "name": "Slack Trigger",
+            "webhookId": "8751d29f-495f-4601-9c88-5419854a045a",
+            "credentials": {
+                "slackApi": {
+                    "id": "RGwpLeWdHdRz8ZBe",
+                    "name": "Slack account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "5c8ebbde-0cdc-4dd2-b313-a8b2c3e3fe4a",
+                            "name": "Recipe",
+                            "value": "={{ $json.text }}",
+                            "type": "string"
+                        },
+                        {
+                            "id": "449c3920-5eed-41d6-8921-cf7a2f7b9da4",
+                            "name": "channel_id",
+                            "value": "={{ $json.channel }}",
+                            "type": "string"
+                        }
+                    ]
+                },
+                "includeOtherFields": "={{ false }}",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.5,
+            "position": [
+                448,
+                0
+            ],
+            "id": "db9fb7ba-91cd-498d-85f3-7bbeebd5bbb0",
+            "name": "Edit Fields"
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "options": {
+                        "caseSensitive": true,
+                        "leftValue": "",
+                        "typeValidation": "strict",
+                        "version": 4
+                    },
+                    "conditions": [
+                        {
+                            "id": "9c5436be-23cc-40ab-9a5b-f99e71165fd7",
+                            "leftValue": "={{ $json.botid }}",
+                            "rightValue": "",
+                            "operator": {
+                                "type": "string",
+                                "operation": "notExists",
+                                "singleValue": true
+                            }
+                        }
+                    ],
+                    "combinator": "and"
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.filter",
+            "typeVersion": 2.4,
+            "position": [
+                224,
+                0
+            ],
+            "id": "ca53a259-a896-4af3-9a6e-2f1afb587c8d",
+            "name": "Filter"
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "=\nYou are a helpful recipe ingredient assistant.\n\nThe user has entered the following message:\n{{ $json.Recipe }}\n\nIdentify the recipe and list all the ingredients\nneeded to prepare it for 4 people.\n\nRules:\n- Provide approximate quantities and units.\n- Use a clear bulleted list.\n- Include essential ingredients, oil and spices.\n- Keep the response short and practical.\n- Do not include cooking instructions.\n- If the message is empty, unrelated to cooking,\n  or the recipe is unclear, politely ask the user\n  to enter a valid recipe name.\n- Format the response for Slack using plain text\n  and bullet points.\n",
+                "batching": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.chainLlm",
+            "typeVersion": 1.9,
+            "position": [
+                672,
+                0
+            ],
+            "id": "c2e8ab51-3a9f-4fd8-a59a-b2e7d6ff653b",
+            "name": "Basic LLM Chain"
+        },
+        {
+            "parameters": {
+                "model": {
+                    "__rl": true,
+                    "value": "gpt-4.1-mini",
+                    "mode": "list",
+                    "cachedResultName": "gpt-4.1-mini"
+                },
+                "builtInTools": {},
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+            "typeVersion": 1.3,
+            "position": [
+                800,
+                240
+            ],
+            "id": "29535c82-30d8-4d9b-88f9-757fd0b228bb",
+            "name": "OpenAI Chat Model",
+            "credentials": {
+                "openAiApi": {
+                    "id": "923a0HXpHlnOwnah",
+                    "name": "OpenAI account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "select": "channel",
+                "channelId": {
+                    "__rl": true,
+                    "value": "=C0CV8KP2Z7F",
+                    "mode": "id"
+                },
+                "text": "={{ $json.text }}",
+                "otherOptions": {}
+            },
+            "type": "n8n-nodes-base.slack",
+            "typeVersion": 2.7,
+            "position": [
+                1024,
+                0
+            ],
+            "id": "688d3899-59c9-4c33-b382-1c8d736d75f8",
+            "name": "Send a message",
+            "webhookId": "89095bf6-1c5a-4f80-a848-418b86d28fce",
+            "credentials": {
+                "slackApi": {
+                    "id": "RGwpLeWdHdRz8ZBe",
+                    "name": "Slack account"
+                }
+            }
+        }
+    ],
+    "pinData": {},
+    "connections": {
+        "Slack Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "Filter",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Filter": {
+            "main": [
+                [
+                    {
+                        "node": "Edit Fields",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Edit Fields": {
+            "main": [
+                [
+                    {
+                        "node": "Basic LLM Chain",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "OpenAI Chat Model": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "Basic LLM Chain",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Basic LLM Chain": {
+            "main": [
+                [
+                    {
+                        "node": "Send a message",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "active": false,
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate"
+    },
+    "versionId": "453ed470-2767-4b7f-bee8-61f49e38f588",
+    "meta": {
+        "templateCredsSetupCompleted": true,
+        "instanceId": "db539932146aab5c790140c5d63da98d7ef1ca60e41bc2f13a284ea5f622a2de"
+    },
+    "nodeGroups": [],
+    "id": "uPe2hSKMYUqHo4ID",
+    "tags": []
+}
