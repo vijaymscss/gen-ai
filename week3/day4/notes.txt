@@ -1,0 +1,14 @@
+
+1. Slack Trigger: Listens for new messages posted in the configured Slack channel.
+2. Code (JavaScript): Checks whether the incoming message matches any of the 100 predefined dishes.
+3. IF Node: Determines whether the requested dish exists in the predefined list.
+4. AI Agent: Generates a detailed recipe with ingredients, quantities, cooking instructions and nutritional information.
+5. Code (JavaScript): Formats the AI-generated recipe into Slack-compatible Markdown.
+6. Slack – Send Message: Posts the formatted recipe as a threaded reply in the original Slack channel.
+
+
+
+Manual Trigger	-	Starts the workflow when you click Execute Workflow.
+Google Sheets (Get Rows)	-	Retrieves all records from the Google Sheet.
+Edit Fields (Set)	-	Structures each row into email recipient, subject, and message body.
+Gmail (Send Message)	-	Sends an individual email for each Google Sheets row.
