@@ -1,0 +1,12 @@
+playwright
+beautifulsoup4
+lxml
+fastapi
+uvicorn[standard]
+python-dotenv
+openai
+fastembed
+faiss-cpu
+rank-bm25
+neo4j
+numpy

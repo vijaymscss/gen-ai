@@ -1,0 +1,20 @@
+
+# Web scraping
+playwright
+
+# API
+fastapi
+uvicorn[standard]
+
+# Configuration and validation
+pydantic
+pydantic-settings
+python-dotenv
+
+# Logging
+structlog
+
+# Testing
+pytest
+pytest-asyncio
+httpx

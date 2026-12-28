@@ -1,0 +1,8 @@
+{
+    "total_chunks": 55,
+    "successful_chunks": 44,
+    "skipped_chunks": 11,
+    "failed_chunks": 0,
+    "total_entities": 326,
+    "total_relationships": 266
+}

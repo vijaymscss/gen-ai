@@ -1,0 +1,50 @@
+{
+    "total_records": 44,
+    "unique_entities": 248,
+    "entity_types": {
+        "SCHEME": 48,
+        "CROP": 65,
+        "ELIGIBILITY": 33,
+        "DEPARTMENT": 36,
+        "AUTHORITY": 36,
+        "LOCATION": 55,
+        "BENEFIT": 48,
+        "DOCUMENT": 5
+    },
+    "relationship_types": {
+        "INCLUDES": 10,
+        "SUPPORTS_CROP": 60,
+        "HAS_ELIGIBILITY": 33,
+        "ADMINISTERED_BY": 16,
+        "CONTACTED_AT": 15,
+        "LOCATED_IN": 51,
+        "IMPLEMENTED_BY": 30,
+        "PROVIDES_BENEFIT": 41,
+        "APPLICABLE_TO": 6,
+        "REQUIRES_DOCUMENT": 3,
+        "MANAGED_BY": 1
+    },
+    "invalid_entities": [],
+    "invalid_relationships": [],
+    "dangling_relationships": [
+        {
+            "chunk_id": "chunk-a2c3949211cbf7c3d66f",
+            "relationship": {
+                "source": "Tamil Nadu Agricultural Modernization and Water bodies Restoration Management (IAMWARM)",
+                "target": "All farmers through Water Users’ Association",
+                "type": "APPLICABLE_TO",
+                "evidence": "All farmers through Water Users’ Association in the respective phase I (2007-08), Phase II (2008-09), Phase III (2009-10) are benefited under this scheme."
+            }
+        },
+        {
+            "chunk_id": "chunk-3be62d2fc5602f390166",
+            "relationship": {
+                "source": "Land Development Scheme Area of operation",
+                "target": "All Districts",
+                "type": "LOCATED_IN",
+                "evidence": "Area of operation : All Districts"
+            }
+        }
+    ],
+    "missing_evidence": []
+}

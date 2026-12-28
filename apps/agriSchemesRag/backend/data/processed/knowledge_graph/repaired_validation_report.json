@@ -1,0 +1,31 @@
+{
+    "total_records": 44,
+    "unique_entities": 250,
+    "entity_types": {
+        "SCHEME": 48,
+        "CROP": 65,
+        "ELIGIBILITY": 34,
+        "DEPARTMENT": 36,
+        "AUTHORITY": 36,
+        "LOCATION": 56,
+        "BENEFIT": 48,
+        "DOCUMENT": 5
+    },
+    "relationship_types": {
+        "INCLUDES": 10,
+        "SUPPORTS_CROP": 60,
+        "HAS_ELIGIBILITY": 33,
+        "ADMINISTERED_BY": 16,
+        "CONTACTED_AT": 15,
+        "LOCATED_IN": 51,
+        "IMPLEMENTED_BY": 30,
+        "PROVIDES_BENEFIT": 41,
+        "APPLICABLE_TO": 6,
+        "REQUIRES_DOCUMENT": 3,
+        "MANAGED_BY": 1
+    },
+    "invalid_entities": [],
+    "invalid_relationships": [],
+    "dangling_relationships": [],
+    "missing_evidence": []
+}

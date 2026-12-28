@@ -1,0 +1,30 @@
+
+# Virtual environment
+venv/
+.venv/
+
+# Environment variables
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+logs/
+*.log
+
+# Generated indexes
+storage/faiss/
+storage/bm25/
+
+# Model cache
+model_cache/
+
+# OS
+.DS_Store

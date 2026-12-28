@@ -1,0 +1,259 @@
+{
+  "name": "Unread Email Summariser",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 5,
+        "filters": {
+          "readStatus": "unread"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -224,
+        -480
+      ],
+      "id": "d668311a-b231-4ad3-91f0-40cd0ace6973",
+      "name": "Get many messages",
+      "webhookId": "a15c3734-ab61-4aab-9894-d7c6a90307e1",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "jXh1onmfJAIHc758",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "output"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        432,
+        -480
+      ],
+      "id": "a21d47c6-7ebd-469f-a373-f058efe60b64",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "sendTo": "your-email@gmail.com",
+        "subject": "My 5 UnRead Emails",
+        "emailType": "text",
+        "message": "={{ $json.output.join('\\n\\n') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        -480
+      ],
+      "id": "9d54a812-c991-42c3-bed2-ea0ccb4a482f",
+      "name": "Send a message",
+      "webhookId": "252fa50d-1841-4b94-9f0f-b19a226c2060",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "jXh1onmfJAIHc758",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write ONE line (25 words max) describing this email.\nNo greeting, no heading, no extra text.\nFrom: {{ $json.From }}    Subject: {{ $json.Subject }}\nPreview: {{ $json.snippet }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        48,
+        -480
+      ],
+      "id": "f73e9fd3-41b3-4757-bfe5-502162ff41e2",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        -192
+      ],
+      "id": "9d6447d9-c3ea-49bd-8dfe-e20150729b3d",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "jmVXmPYHKu2JcgPe",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.threadId }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        144,
+        -192
+      ],
+      "id": "9939df86-8546-4d77-a5a1-c5d5fa0d0ebf",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "chatId": "5497619390",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.3,
+      "position": [
+        672,
+        -272
+      ],
+      "id": "85202e88-0b73-4dd9-b5c8-719cbbd059ab",
+      "name": "Send a text message",
+      "webhookId": "a7012952-cde1-4959-9075-c0566628be29",
+      "credentials": {
+        "telegramApi": {
+          "id": "sXfhmEYuR4kfpkQT",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "=0 6 * * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -448,
+        -480
+      ],
+      "id": "6fb0f581-741d-40e4-a20a-8341291bec8b",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get many messages": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5e824560-9f36-47c1-a46e-c9ff2599cf43",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8b0ca12761988f9d18d0693358e12b63355f588a9b7b0ebd922030c39d26ff15"
+  },
+  "nodeGroups": [],
+  "id": "uZZ5PJyydjyDJbBc",
+  "tags": []
+}
