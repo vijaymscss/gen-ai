@@ -1,0 +1,238 @@
+{
+  "name": "linkedin agent",
+  "nodes": [
+    {
+      "parameters": {
+        "person": "8OofhOY-5X",
+        "text": "={{ $('AI Agent').item.json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        384,
+        -48
+      ],
+      "id": "5ccc4621-367a-4f80-a409-e903f0b479cc",
+      "name": "Create a post",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "K2ZxvkJCOEKtyNn5",
+          "name": "LinkedIn account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -464,
+        -48
+      ],
+      "id": "8117092b-ba49-47ef-8a8c-4c13473edba7",
+      "name": "Telegram Trigger",
+      "webhookId": "9775d5ea-660e-4465-9120-9a2b97495074",
+      "credentials": {
+        "telegramApi": {
+          "id": "sXfhmEYuR4kfpkQT",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert LinkedIn content creator specializing in technology, software engineering, Artificial Intelligence, and emerging technologies.\n\nTask:\nCreate an engaging LinkedIn post about the following technology topic:\n\nTopic: {{$json.message.text}}\n\nRequirements:\n\nWrite approximately 100 words (excluding hashtags).\n\nStart with an attention-grabbing hook.\n\nExplain the topic in a simple, informative, and professional manner.\n\nInclude practical applications, benefits, or real-world relevance.\n\nMaintain an engaging and conversational tone.\n\nEnd with a thought-provoking question to encourage engagement.\n\nInclude 3–5 relevant hashtags.\n\nUse appropriate emojis sparingly.\n\nMake the content original and avoid generic statements.\n\nFormat the content for easy reading on LinkedIn using short paragraphs.\n\nOutput format:\nReturn only the final LinkedIn post. Do not include explanations, word counts, or additional commentary.",
+        "needsFallback": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -240,
+        -48
+      ],
+      "id": "ee4e1728-9802-43cd-a53c-daf0e2c78e83",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -352,
+        208
+      ],
+      "id": "210a831c-36c4-43c9-890a-1dda615be87a",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "jmVXmPYHKu2JcgPe",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-4o-mini",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        208
+      ],
+      "id": "84286a54-59a4-4bdf-9a44-d4cf82ed8853",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "UMjjcLJTsNGh89sI",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "vijayakumar.mscss@gmail.com",
+        "subject": "Linkedin post approval",
+        "message": "=Linkedin post approval:\n\n{{ $json.output }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        112,
+        -48
+      ],
+      "id": "16deebc5-6015-4376-b65b-d5f4b0d3a8c1",
+      "name": "Send a message",
+      "webhookId": "412dbd40-acab-4797-883c-cb9513577f64",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "jXh1onmfJAIHc758",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $('AI Agent').item.json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.3,
+      "position": [
+        384,
+        176
+      ],
+      "id": "c8cf1d5c-e1d9-4975-a412-549d447e000a",
+      "name": "Send a text message",
+      "webhookId": "ce413621-cdfc-43a8-8c51-b994558f23c1",
+      "credentials": {
+        "telegramApi": {
+          "id": "sXfhmEYuR4kfpkQT",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9b7b9353-e4d0-42ea-b20b-e28fa2a8a73e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8b0ca12761988f9d18d0693358e12b63355f588a9b7b0ebd922030c39d26ff15"
+  },
+  "nodeGroups": [],
+  "id": "xGcoaOWdh3BC63J1",
+  "tags": []
+}
